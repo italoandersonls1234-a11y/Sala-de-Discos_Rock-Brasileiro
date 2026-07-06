@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rock Brasileiro - Uma História Visual</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;500;600&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+/* === RESET & BASE === */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg-dark:#0a0806;
+  --bg-warm:#1a1410;
+  --wood:#2a1f15;
+  --wood-light:#3d2e1f;
+  --gold:#c9a84c;
+  --gold-dim:#8a6d2b;
+  --cream:#e8dcc8;
+  --cream-dim:#a89878;
+  --red:#8b2020;
+  --red-glow:#c0392b;
+  --text:#e0d5c5;
+  --text-dim:#8a7e6e;
+}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg-dark);color:var(--text);font-family:'Inter',sans-serif}
+/* === WELCOME SCREEN === */
+#welcome{
+  position:fixed;inset:0;z-index:100;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--bg-dark);
+  transition:opacity 1.2s ease,transform 1.2s ease;
+}
+#welcome.closing{opacity:0;transform:scale(1.1)}
+.welcome-inner{
+  text-align:center;max-width:720px;padding:1.5rem;
+  animation:fadeUp 1.5s ease both;
+}
+.welcome-keywords{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;
+  margin-bottom:1.5rem;
+}
+.welcome-keywords span{
+  font-family:'Special Elite',monospace;font-size:.75rem;
+  color:var(--gold-dim);letter-spacing:.12em;text-transform:uppercase;
+  opacity:0;animation:fadeIn .6s ease forwards;
+}
+.welcome-title{
+  font-family:'Playfair Display',serif;font-weight:900;
+  font-size:clamp(1.5rem,3.5vw,2.5rem);line-height:1.1;
+  color:var(--cream);margin-bottom:1rem;
+  text-shadow:0 0 60px rgba(201,168,76,.15);
+}
+.welcome-title em{
+  font-style:normal;color:var(--gold);
+  text-shadow:0 0 30px rgba(201,168,76,.3);
+}
+.welcome-text{
+  font-size:.9rem;line-height:1.5;color:var(--cream-dim);
+  margin-bottom:.6rem;
+}
+.welcome-text strong{color:var(--gold);font-weight:600}
+.welcome-cta{
+  display:inline-flex;align-items:center;gap:.5rem;
+  margin-top:1.2rem;padding:.8rem 2rem;
+  background:transparent;border:2px solid var(--gold);
+  color:var(--gold);font-family:'Playfair Display',serif;
+  font-size:1rem;font-weight:700;letter-spacing:.08em;
+  cursor:pointer;transition:all .4s ease;
+  text-transform:uppercase;
+}
+.welcome-cta:hover{
+  background:var(--gold);color:var(--bg-dark);
+  box-shadow:0 0 40px rgba(201,168,76,.3);
+}
+.welcome-cta svg{width:20px;height:20px;transition:transform .3s}
+.welcome-cta:hover svg{transform:translateX(4px)}
+.welcome-vinyl{
+  position:absolute;width:300px;height:300px;
+  border-radius:50%;opacity:.04;
+  border:2px solid var(--gold);
+  animation:spin 20s linear infinite;
+}
+.welcome-vinyl:nth-child(1){top:10%;left:-5%}
+.welcome-vinyl:nth-child(2){bottom:5%;right:-8%;width:400px;height:400px;animation-direction:reverse}
+
+/* === RECORD STORE === */
+#store{
+  position:fixed;inset:0;
+  overflow-x:hidden;overflow-y:visible;
+  perspective:1200px;
+}
+.store-bg{
+  position:absolute;inset:0;
+  background:
+    url('albums/bg-store.jpg') center center / cover no-repeat fixed;
+  filter:blur(4px) brightness(.55) saturate(.7);
+  transform:scale(1.1);
+}
+.store-bg::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(201,168,76,.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 120%, rgba(201,168,76,.06) 0%, transparent 60%),
+    linear-gradient(180deg, rgba(13,10,7,.4) 0%, rgba(26,20,16,.25) 30%, rgba(35,26,16,.2) 60%, rgba(26,20,16,.35) 100%);
+}
+.store-bg::after{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse at 50% 40%, transparent 30%, rgba(0,0,0,.7) 100%),
+    radial-gradient(ellipse at 30% 10%, rgba(255,200,100,.02) 0%, transparent 40%),
+    radial-gradient(ellipse at 70% 10%, rgba(255,200,100,.02) 0%, transparent 40%);
+  pointer-events:none;
+}
+/* Shelf / bin where records sit */
+.store-shelf{
+  position:absolute;bottom:0;left:0;right:0;
+  height:70%;
+  display:flex;align-items:flex-end;justify-content:flex-start;
+  padding:0 4vw 3vh;
+}
+.shelf-surface{
+  position:absolute;bottom:0;left:0;right:0;height:28%;
+  background:linear-gradient(180deg, var(--wood-light) 0%, var(--wood) 30%, #1a1208 100%);
+  border-top:3px solid #4a3828;
+  box-shadow:0 -10px 40px rgba(0,0,0,.5), inset 0 2px 0 rgba(255,255,255,.05), inset 0 -20px 40px rgba(0,0,0,.3);
+}
+.shelf-surface::before{
+  content:'';position:absolute;top:3px;left:0;right:0;height:100%;
+  background:
+    repeating-linear-gradient(90deg,
+      transparent 0px, transparent 180px,
+      rgba(0,0,0,.08) 180px, rgba(0,0,0,.08) 182px
+    ),
+    linear-gradient(180deg, rgba(255,255,255,.02) 0%, transparent 30%);
+}
+/* Records container */
+.records-row{
+  position:relative;z-index:2;
+  display:flex;align-items:flex-end;justify-content:flex-start;
+  gap:0;
+  padding:80px 4rem 0;
+  width:100%;
+  overflow-x:auto;overflow-y:visible;
+  scrollbar-width:none;
+  -ms-overflow-style:none;
+  scroll-behavior:smooth;
+  -webkit-overflow-scrolling:touch;
+  mask-image:linear-gradient(90deg, transparent 0%, black 5%, black 95%, transparent 100%);
+  -webkit-mask-image:linear-gradient(90deg, transparent 0%, black 5%, black 95%, transparent 100%);
+}
+.records-row::-webkit-scrollbar{display:none}
+/* Scroll navigation buttons */
+.scroll-nav{
+  position:absolute;bottom:5vh;z-index:10;
+  width:40px;height:40px;border-radius:50%;
+  background:rgba(201,168,76,.15);border:1px solid rgba(201,168,76,.3);
+  color:var(--gold);font-size:1.2rem;
+  cursor:pointer;transition:all .3s;
+  display:flex;align-items:center;justify-content:center;
+  backdrop-filter:blur(4px);
+}
+.scroll-nav:hover{
+  background:rgba(201,168,76,.25);border-color:var(--gold);
+  transform:scale(1.1);
+}
+.scroll-nav.prev{left:1vw}
+.scroll-nav.next{right:1vw}
+/* Individual record */
+.record-item{
+  flex-shrink:0;
+  width:clamp(150px,16vw,210px);
+  height:clamp(150px,16vw,210px);
+  margin:0 -3px;
+  cursor:pointer;
+  transition:all .4s cubic-bezier(.23,1,.32,1);
+  position:relative;
+  transform-origin:bottom center;
+}
+.record-item img{
+  width:100%;height:100%;object-fit:cover;
+  border-radius:3px;
+  box-shadow:2px 4px 15px rgba(0,0,0,.7), 0 1px 3px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.05);
+  transition:all .4s cubic-bezier(.23,1,.32,1);
+  filter:brightness(.8) saturate(.85);
+}
+.record-item:hover{
+  z-index:20;
+  transform:translateY(-40px) scale(1.18) rotate(0deg)!important;
+}
+.record-item:hover img{
+  filter:brightness(1.1) saturate(1.15);
+  box-shadow:0 20px 50px rgba(0,0,0,.8), 0 0 25px rgba(201,168,76,.12), inset 0 0 0 1px rgba(201,168,76,.15);
+}
+.record-item .record-label{
+  position:absolute;bottom:-28px;left:50%;transform:translateX(-50%);
+  font-family:'Special Elite',monospace;font-size:.65rem;
+  color:var(--cream-dim);white-space:nowrap;
+  opacity:0;transition:opacity .3s;
+  text-shadow:0 1px 3px rgba(0,0,0,.8);
+  text-align:center;max-width:160px;overflow:hidden;text-overflow:ellipsis;
+}
+.record-item:hover .record-label{opacity:1}
+/* Decade labels */
+.decade-label{
+  flex-shrink:0;
+  font-family:'Playfair Display',serif;font-weight:700;
+  font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--gold);opacity:.6;
+  margin:0 1rem 2.5rem;
+  max-width:120px;
+  text-align:center;
+  line-height:1.3;
+  text-shadow:0 1px 3px rgba(0,0,0,.8);
+}
+/* Top bar */
+.store-topbar{
+  position:absolute;top:0;left:0;right:0;z-index:10;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.2rem 2rem;
+  background:linear-gradient(180deg, rgba(10,8,6,.95) 0%, transparent 100%);
+}
+.store-logo{
+  font-family:'Playfair Display',serif;font-weight:900;
+  font-size:1.2rem;color:var(--gold);letter-spacing:.1em;
+}
+.store-actions{display:flex;gap:.8rem}
+.store-btn{
+  padding:.5rem 1rem;background:rgba(201,168,76,.1);
+  border:1px solid rgba(201,168,76,.25);border-radius:4px;
+  color:var(--gold);font-size:.78rem;font-family:'Inter',sans-serif;
+  cursor:pointer;transition:all .3s;letter-spacing:.05em;
+}
+.store-btn:hover{background:rgba(201,168,76,.2);border-color:var(--gold)}
+.store-btn.active{background:rgba(201,168,76,.18);border-color:var(--gold)}
+.store-btn.off{background:rgba(139,32,32,.1);border-color:rgba(139,32,32,.25);color:var(--text-dim)}
+/* Neon sign */
+.neon-sign{
+  position:absolute;top:8%;left:50%;transform:translateX(-50%);
+  font-family:'Playfair Display',serif;font-weight:900;
+  font-size:clamp(1rem,2.5vw,1.6rem);
+  color:var(--red-glow);
+  text-shadow:0 0 10px var(--red-glow),0 0 30px rgba(192,57,43,.4),0 0 60px rgba(192,57,43,.2);
+  letter-spacing:.2em;text-transform:uppercase;
+  animation:flicker 4s ease-in-out infinite;
+  white-space:nowrap;
+}
+/* Dust particles */
+.dust-container{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.dust{
+  position:absolute;width:2px;height:2px;
+  background:rgba(201,168,76,.3);border-radius:50%;
+  animation:float-dust linear infinite;
+}
+/* Scroll hint */
+.scroll-hint{
+  position:absolute;bottom:1.5rem;left:50%;transform:translateX(-50%);
+  z-index:5;display:flex;align-items:center;gap:.5rem;
+  color:var(--text-dim);font-size:.75rem;
+  animation:pulse 2s ease-in-out infinite;
+}
+.scroll-hint svg{width:16px;height:16px;animation:slideRight 1.5s ease-in-out infinite}
+
+/* === ALBUM DETAIL === */
+#detail-overlay{
+  position:fixed;inset:0;z-index:50;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(5,4,3,.92);
+  backdrop-filter:blur(12px);
+  animation:fadeIn .5s ease;
+}
+.detail-card{
+  display:flex;gap:2rem;max-width:1000px;width:90vw;
+  max-height:90vh;align-items:flex-start;
+  animation:scaleIn .5s cubic-bezier(.23,1,.32,1);
+}
+.detail-cover-wrap{
+  flex-shrink:0;position:relative;
+  width:clamp(200px,25vw,280px);
+}
+.detail-cover-wrap img{
+  width:100%;border-radius:4px;
+  box-shadow:0 20px 60px rgba(0,0,0,.7),0 0 0 1px rgba(201,168,76,.1);
+}
+.detail-cover-wrap::after{
+  content:'';position:absolute;inset:-8px;border-radius:8px;
+  border:1px solid rgba(201,168,76,.15);pointer-events:none;
+}
+.detail-vinyl-disc{
+  position:absolute;top:10%;right:-40px;
+  width:70%;height:0;padding-bottom:70%;
+  border-radius:50%;
+  background:radial-gradient(circle,#111 30%,#1a1a1a 31%,#1a1a1a 49%,#222 50%,#222 69%,#1a1a1a 70%,#1a1a1a 100%);
+  box-shadow:0 5px 20px rgba(0,0,0,.5);
+  animation:spin 4s linear infinite;
+  z-index:-1;
+  opacity:.7;
+}
+.detail-info{flex:1;overflow-y:auto;max-height:80vh;padding-right:1rem}
+.detail-info::-webkit-scrollbar{width:3px}
+.detail-info::-webkit-scrollbar-thumb{background:var(--gold-dim);border-radius:3px}
+.detail-decade{
+  font-family:'Special Elite',monospace;font-size:.8rem;
+  color:var(--gold-dim);letter-spacing:.2em;text-transform:uppercase;
+  margin-bottom:.5rem;
+}
+.detail-title{
+  font-family:'Playfair Display',serif;font-weight:900;
+  font-size:clamp(1.3rem,2.5vw,1.8rem);color:var(--cream);
+  line-height:1.2;margin-bottom:.3rem;
+}
+.detail-artist{
+  font-size:.9rem;color:var(--gold);margin-bottom:.3rem;font-weight:500;
+}
+.detail-year-badge{
+  display:inline-block;padding:.2rem .7rem;
+  background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.2);
+  border-radius:3px;font-family:'Special Elite',monospace;
+  font-size:.75rem;color:var(--gold);margin-bottom:1rem;
+}
+.detail-text{
+  font-size:.9rem;line-height:1.7;color:var(--cream-dim);
+}
+.detail-text p{margin-bottom:.8rem}
+.detail-footnotes-btn{
+  display:inline-flex;align-items:center;gap:.4rem;
+  margin-top:1rem;padding:.6rem 1.2rem;
+  background:rgba(139,32,32,.15);border:1px solid rgba(139,32,32,.3);
+  border-radius:4px;color:var(--red-glow);font-size:.85rem;
+  cursor:pointer;transition:all .3s;font-family:'Inter',sans-serif;
+}
+.detail-footnotes-btn:hover{background:rgba(139,32,32,.25);border-color:var(--red-glow)}
+.detail-spotify{
+  margin-top:1rem;padding:.8rem;
+  background:rgba(30,215,96,.05);border:1px solid rgba(30,215,96,.15);
+  border-radius:8px;
+}
+.detail-spotify-label{
+  font-size:.75rem;color:var(--text-dim);margin-bottom:.6rem;
+  display:flex;align-items:center;gap:.4rem;
+}
+.detail-spotify-label svg{width:16px;height:16px;fill:#1DB954}
+.detail-spotify iframe{
+  width:100%;border:none;border-radius:6px;
+}
+.detail-close{
+  position:absolute;top:1.5rem;right:2rem;
+  width:44px;height:44px;border-radius:50%;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+  color:var(--cream);font-size:1.4rem;
+  cursor:pointer;transition:all .3s;
+  display:flex;align-items:center;justify-content:center;
+}
+.detail-close:hover{background:rgba(255,255,255,.1);transform:rotate(90deg)}
+/* Navigation arrows */
+.detail-nav{
+  position:absolute;top:50%;transform:translateY(-50%);
+  width:44px;height:44px;border-radius:50%;
+  background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.2);
+  color:var(--gold);font-size:1.2rem;
+  cursor:pointer;transition:all .3s;
+  display:flex;align-items:center;justify-content:center;
+}
+.detail-nav:hover{background:rgba(201,168,76,.2)}
+.detail-nav.prev{left:1.5rem}
+.detail-nav.next{right:1.5rem}
+
+/* === MODALS (footnotes, info) === */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:60;
+  background:rgba(5,4,3,.85);backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:center;
+  animation:fadeIn .3s ease;
+}
+.modal-box{
+  background:var(--bg-warm);border:1px solid rgba(201,168,76,.15);
+  border-radius:8px;padding:2.5rem;max-width:600px;width:90vw;
+  max-height:75vh;overflow-y:auto;position:relative;
+  box-shadow:0 30px 80px rgba(0,0,0,.6);
+  animation:scaleIn .4s cubic-bezier(.23,1,.32,1);
+}
+.modal-box::-webkit-scrollbar{width:3px}
+.modal-box::-webkit-scrollbar-thumb{background:var(--gold-dim);border-radius:3px}
+.modal-title{
+  font-family:'Playfair Display',serif;font-weight:700;
+  font-size:1.3rem;color:var(--gold);margin-bottom:1.5rem;
+  padding-bottom:.8rem;border-bottom:1px solid rgba(201,168,76,.15);
+}
+.modal-close{
+  position:absolute;top:1rem;right:1rem;
+  width:32px;height:32px;border-radius:50%;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+  color:var(--cream);font-size:1rem;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .3s;
+}
+.modal-close:hover{background:rgba(255,255,255,.1);transform:rotate(90deg)}
+.footnote-item{
+  padding:.8rem 0;border-bottom:1px solid rgba(255,255,255,.04);
+  font-size:.85rem;line-height:1.6;color:var(--cream-dim);
+}
+.footnote-item:last-child{border-bottom:none}
+.footnote-num{
+  display:inline-block;width:22px;height:22px;
+  background:rgba(201,168,76,.15);border-radius:50%;
+  text-align:center;line-height:22px;font-size:.7rem;
+  color:var(--gold);margin-right:.6rem;flex-shrink:0;
+}
+.info-section{margin-bottom:1.5rem}
+.info-section h3{
+  font-family:'Playfair Display',serif;font-size:1rem;
+  color:var(--cream);margin-bottom:.6rem;
+}
+.info-section p{font-size:.88rem;line-height:1.7;color:var(--cream-dim)}
+.credits-box{
+  margin-top:1.5rem;padding:1.2rem;
+  background:rgba(201,168,76,.05);border:1px solid rgba(201,168,76,.12);
+  border-radius:6px;text-align:center;
+}
+.credits-box .producers-label{
+  font-family:'Special Elite',monospace;font-size:.75rem;
+  color:var(--gold-dim);letter-spacing:.2em;text-transform:uppercase;
+  margin-bottom:.5rem;
+}
+.credits-box .producers-names{
+  font-family:'Playfair Display',serif;font-size:1.1rem;
+  color:var(--gold);font-weight:700;
+}
+
+/* === ANIMATIONS === */
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes flicker{
+  0%,100%{opacity:1}
+  5%{opacity:.8}10%{opacity:1}
+  15%{opacity:.6}20%{opacity:1}
+  50%{opacity:.95}55%{opacity:.7}60%{opacity:1}
+}
+@keyframes float-dust{
+  0%{transform:translate(0,0) scale(1);opacity:0}
+  10%{opacity:1}
+  90%{opacity:1}
+  100%{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}
+}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:.8}}
+@keyframes slideRight{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+.hidden{display:none!important}
+/* Responsive */
+@media(max-width:768px){
+  .detail-card{flex-direction:column;align-items:center;gap:1.5rem}
+  .detail-cover-wrap{width:clamp(180px,50vw,260px)}
+  .detail-info{max-height:50vh}
+  .detail-nav.prev{left:.5rem}
+  .detail-nav.next{right:.5rem}
+  .store-topbar{padding:.8rem 1rem}
+  .neon-sign{font-size:.9rem;top:12%}
+}
+</style>
+</head>
+<body>
+
+<!-- WELCOME SCREEN -->
+<div id="welcome">
+  <div class="welcome-vinyl" style="top:10%;left:-5%"></div>
+  <div class="welcome-vinyl" style="bottom:5%;right:-8%"></div>
+  <div class="welcome-inner">
+    <div class="welcome-keywords">
+      <span style="animation-delay:.2s">Resistência</span>
+      <span style="animation-delay:.4s">Identidade</span>
+      <span style="animation-delay:.6s">Juventude</span>
+      <span style="animation-delay:.8s">Nostalgia</span>
+      <span style="animation-delay:1s">Coragem</span>
+      <span style="animation-delay:1.2s">História</span>
+      <span style="animation-delay:1.4s">Crítica</span>
+      <span style="animation-delay:1.6s">Sonho</span>
+      <span style="animation-delay:1.8s">Arte</span>
+      <span style="animation-delay:2s">Voz</span>
+    </div>
+    <h1 class="welcome-title">UM GÊNERO MUSICAL<br>QUE <em>MUDOU A HISTÓRIA</em><br>DO BRASIL</h1>
+    <p class="welcome-text">
+      Nos anos 1950, o país começara a construir sua identidade com o auxílio de um gênero forasteiro até então. <strong>O rock VEIO PARA FICAR!</strong>
+    </p>
+    <p class="welcome-text">
+      Com um Brasil que ansiava por novos ares culturais, e um estilo de música que se espalhou como fogo pelo planeta, criou-se uma relação simbiótica que trouxe novidades, vozes populares, coragem de ser diferente e o desejo de lutar por um lugar melhor para todos. Aqui você verá um pedaço da história do rock brasileiro. Por meio das artes dos discos, selecionados por sua relevância, você conhecerá seus principais atuantes, as músicas que marcaram épocas, o impacto artístico-cultural, o contexto global usado como referência e as lutas que sempre o rodearam.
+    </p>
+    <button class="welcome-cta" onclick="enterStore()">
+      Entrar na Sala de Discos
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- RECORD STORE -->
+<div id="store" class="hidden">
+  <div class="store-bg"></div>
+  <div class="neon-sign">SALA DE DISCOS</div>
+  <div class="dust-container" id="dust-container"></div>
+  <div class="store-topbar">
+    <div class="store-logo">ROCK BRASILEIRO</div>
+    <div class="store-actions">
+      <button class="store-btn" id="sound-toggle" onclick="toggleSound()">
+        <span id="sound-icon">&#9835;</span> Som: ON
+      </button>
+      <button class="store-btn" onclick="showInfo()">Sobre o Projeto</button>
+    </div>
+  </div>
+  <div class="store-shelf">
+    <div class="shelf-surface"></div>
+    <button class="scroll-nav prev" onclick="scrollRecords(-1)">‹</button>
+    <button class="scroll-nav next" onclick="scrollRecords(1)">›</button>
+    <div class="records-row" id="records-row"></div>
+  </div>
+  <div class="scroll-hint">
+    <span>Arraste para explorar</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+  </div>
+</div>
+
+<!-- ALBUM DETAIL OVERLAY -->
+<div id="detail-overlay" class="hidden">
+  <button class="detail-close" onclick="closeDetail()">&times;</button>
+  <button class="detail-nav prev" onclick="navAlbum(-1)">&#8249;</button>
+  <button class="detail-nav next" onclick="navAlbum(1)">&#8250;</button>
+  <div class="detail-card">
+    <div class="detail-cover-wrap">
+      <img id="detail-img" src="" alt="">
+      <div class="detail-vinyl-disc"></div>
+    </div>
+    <div class="detail-info">
+      <div class="detail-decade" id="detail-decade"></div>
+      <h2 class="detail-title" id="detail-title"></h2>
+      <div class="detail-artist" id="detail-artist"></div>
+      <div class="detail-year-badge" id="detail-year"></div>
+      <div class="detail-text" id="detail-text"></div>
+      <div class="detail-spotify" id="detail-spotify" style="display:none">
+        <div class="detail-spotify-label">
+          <svg viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.18-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+          Ouvir no Spotify
+        </div>
+        <div id="spotify-embed"></div>
+      </div>
+      <button class="detail-footnotes-btn" id="detail-fn-btn" onclick="showFootnotes()" style="display:none">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4z"/></svg>
+        Ver Referências
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTNOTES MODAL -->
+<div id="footnotes-modal" class="hidden">
+  <div class="modal-backdrop" onclick="closeFootnotes()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeFootnotes()">&times;</button>
+      <div class="modal-title">Referências</div>
+      <div id="footnotes-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- INFO MODAL -->
+<div id="info-modal" class="hidden">
+  <div class="modal-backdrop" onclick="closeInfo()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeInfo()">&times;</button>
+      <div class="modal-title">Sobre o Projeto</div>
+      <div class="info-section">
+        <h3>Uso de Inteligência Artificial</h3>
+        <p>Este site foi criado com o auxílio de Inteligência Artificial, utilizada tanto na concepção e desenvolvimento do design e código, quanto na curadoria e seleção dos discos apresentados. A IA atuou como ferramenta de apoio na organização do acervo e na construção da experiência interativa, sempre sob orientação e conteúdo fornecidos pelos produtores.</p>
+      </div>
+      <div class="info-section">
+        <h3>Seleção dos Discos</h3>
+        <p>Os discos foram selecionados com base em sua relevância histórica, cultural e artística para o rock brasileiro. A curadoria considerou o impacto de cada álbum em seu contexto, sua contribuição para a evolução do gênero no país e sua capacidade de representar os movimentos e transformações que marcaram cada década.</p>
+      </div>
+      <div class="credits-box">
+        <div class="producers-label">Produzido por</div>
+        <div class="producers-names">Gabriel de Sousa &amp; Ítalo Anderson</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Ambient audio via Web Audio API -->
+
+<script>
+// === ALBUM DATA ===
+const albums = [
+  {
+    id:0, year:1959, decade:"ANOS 50 — HERANÇA E PIONEIRISMO",
+    title:"Estúpido Cupido", artist:"Celly Campelo",
+    cover:"albums/image11.png", spotify:"7AHcq1TTLsgbnspP1TsP9U",
+    text:"<p>É frequentemente considerado o primeiro LP (Long Play) de rock brasileiro. A faixa-título foi o maior sucesso de 1960 no país, sendo uma versão em português da música Stupid Cupid (1958). Esse e outros sucessos trariam à Celly o título de Rainha do Rock Brasileiro.</p><p>A imagem dela consolidou a estética do que se convencionou chamar de \"broto\" (a gíria da época para as meninas jovens e modernas), misturando a rebeldia do rock americano com a moral comportada do Brasil dos anos 50.</p>",
+    footnotes:[
+      "CASTELLI, V. Celebrando a música de Celly. Disponível em: <https://www.dgabc.com.br/Noticia/10269/celebrando-a-musica-de-celly>. Acesso em: 20 jun. 2026.",
+      "PUGIALLI, R. Almanaque da Jovem guarda. [s.l.] Ediouro Publicações Sa, 2006."
+    ]
+  },
+  {
+    id:1, year:1964, decade:"ANOS 50 — HERANÇA E PIONEIRISMO",
+    title:"É Proibido Fumar", artist:"Roberto Carlos",
+    cover:"albums/image18.png", spotify:"2QsWewAhJjHr46enAIY11J",
+    text:"<p>É Proibido Fumar traz à cena um jovem Roberto Carlos buscando espaço no mar de novas oportunidades do rock and roll dos anos 60. Além da faixa-título, o disco nos presenteia com um dos maiores sucessos que o seguiria até hoje: O Calhambeque, versão de \"Road Hog\", de John e Gwen Loudermilk. O diferencial vem com o uso predominante do baixo elétrico, uma raridade até então em gravações brasileiras.</p><p>Décadas mais tarde, Roberto Carlos desenvolveu um TOC (Transtorno Obsessivo-Compulsivo) severo e se tornou um ferrenho antitabagista. O cantor passou a detestar essa capa e tentou, de várias formas, afastar sua imagem pública daquele clique. Hoje, o vinil original com o \"Roberto fumante\" é uma relíquia disputada por colecionadores. Essa foto, tirada com alto contraste, tentava emular a estética dos pioneiros do rock britânico e americano, preparando o terreno para a explosão da Jovem Guarda que viria logo a seguir.</p>",
+    footnotes:[]
+  },
+  {
+    id:2, year:1967, decade:"ANOS 50 — HERANÇA E PIONEIRISMO",
+    title:"Em Ritmo de Aventura", artist:"Roberto Carlos",
+    cover:"albums/image13.png", spotify:"5DV5i4wxc2EJbnhceEX6NA",
+    text:"<p>Marcando o início de uma trajetória cinematográfica à la Beatles, Roberto Carlos em Ritmo de Aventura também acompanha o cantor em forma de trilha sonora do filme de mesmo nome inspirado na febre do James Bond. A capa nada mais é do que uma fotografia diretamente retirada do longa-metragem, esclarecendo aos fãs a associação.</p><p>Trazendo clássicos como \"Eu Sou Terrível\", \"Como é Grande o Meu Amor por Você\", \"Quando\" e \"Por Isso eu Corro Demais\", o disco alcança atualmente a faixa de 3 milhões de vendas.</p>",
+    footnotes:[
+      "CERTIFICADOS - Pro-Música Brasil. Disponível em: <https://pro-musicabr.org.br/home-2/certificados/?busca_ano=2003>. Acesso em: 20 jun. 2026."
+    ]
+  },
+  {
+    id:3, year:1969, decade:"ANOS 50 — HERANÇA E PIONEIRISMO",
+    title:"Ronnie Von", artist:"Ronnie Von",
+    cover:"albums/image1.jpg", spotify:"4TaCPMsKtCUKbF2VWLC0wq",
+    text:"<p>Ao importar as referências psicodélicas do rock estrangeiro, que começava a se estabelecer com astros como Jimi Hendrix e Beatles, Ronnie Von se desvincula da imagem de certinho que a era da Jovem Guarda o proporcionou, entrando de cabeça em um estilo que tentava replicar os efeitos e a experiência do uso de substâncias alucinógenas.</p><p>O disco não vendeu bem e foi recebido com estranheza pela crítica geral, mas hoje é considerado um clássico do rock psicodélico brasileiro. Como diria Marty McFly: \"Acho que vocês ainda não estão prontos para isso ainda... mas seus filhos vão adorar!\"</p>",
+    footnotes:[
+      "FLÁVIO, L. Jukebox Sentimental: CD psicodélico de Ronnie Von ainda é provocador. Disponível em: <https://www.metropoles.com/entretenimento/musica/jukebox-sentimental-cd-psicodelico-de-ronnie-von-ainda-e-provocador>. Acesso em: 20 jun. 2026.",
+      "RÁDIO ELDORADO. Ronnie Von: um dos responsáveis pelo rock psicodélico brasileiro. Disponível em: <https://www.estadao.com.br/eldorado/selo-eldorado-de-qualidade/ronnie-von-um-dos-responsaveis-pelo-rock-psicodelico-brasileiro/>. Acesso em: 20 jun. 2026."
+    ]
+  },
+  {
+    id:4, year:1970, decade:"Anos 70 — Psicodelia, ditadura e poesia",
+    title:"A Divina Comédia ou Ando Meio Desligado", artist:"Os Mutantes",
+    cover:"albums/image17.jpg", spotify:"7LvIQYauyvSbE94XfHN6vu",
+    text:"<p>Marco na carreira do grupo de Rita Lee, Arnaldo Baptista e Sérgio Dias, o terceiro álbum da banda traz um rock de aspecto mais internacional. A capa é inspirada na gravura de Gustave Doré para A Divina Comédia de Dante Alighieri, que representa um morto saindo de sua sepultura.</p><p>A contracapa é ainda mais impactante, com o trio deitado ao lado de um oficial nazista, interpretado pelo Dinho Leme, trazendo uma indireta à rebeldia da banda. A arte refletia o período de forte repressão e censura da Ditadura Militar no Brasil e Os Mutantes usavam a psicodelia e o deboche como ferramentas de contracultura e resistência, buscando chocar o público e sair do \"comum\".</p>",
+    footnotes:[
+      "CALADO, C. A divina comédia dos Mutantes. 1. ed. [s.l: s.n.].. São Paulo: Editora 34, 1995."
+    ]
+  },
+  {
+    id:5, year:1973, decade:"Anos 70 — Psicodelia, ditadura e poesia",
+    title:"Secos e Molhados", artist:"Secos e Molhados",
+    cover:"albums/image6.jpg", spotify:"4c7m5TLZ61e4otG1fZ68XP",
+    text:"<p>Secos e Molhados lança o álbum de mesmo nome em uma época de mudança, violência, transição e autoritarismo. A expansão do mercado de vinis trazia expectativas de um futuro promissor à música brasileira, e a banda, considerada uma das primeiras de glam rock do Brasil, aparece para trazer inovação ao fenômeno, abordando liberdade de expressão, racismo e guerras.</p><p>A capa traz um tom cômico, associando o nome Secos e Molhados a produtos de armazém. As cabeças nas bandejas simbolizam a disposição da banda para o desfrute dos ouvintes.</p>",
+    footnotes:[
+      "SILVA, V. R. B.. O doce & o amargo do Secos & Molhados: poesia, estética e política na música popular brasileira (Dissertação de Mestrado). Niterói: Universidade Federal Fluminense, 2007."
+    ]
+  },
+  {
+    id:6, year:1973, decade:"Anos 70 — Psicodelia, ditadura e poesia",
+    title:"Krig-ha, Bandolo!", artist:"Raul Seixas",
+    cover:"albums/image2.jpg", spotify:"1j5i8qd1PkSQAGM5zyonJC",
+    text:"<p>Considerado pela Rolling Stone como o 12º maior disco da música brasileira, o disco traz sucessos hoje consolidados pelo cantor como \"Ouro de Tolo\", \"Mosca na Sopa\", \"Metamorfose Ambulante\" e \"Al Capone\". O título é referência ao grito de guerra do Tarzan, que significa \"Cuidado, eu mato!\".</p><p>Este é o início da obsessão de Raul em construir uma \"civilização thelêmica\", e chegou até a adquirir um terreno em Minas Gerais para construir a Cidade das Estrelas, uma \"sociedade alternativa\" onde só existia uma regra: \"Faz o que tu queres, há de ser tudo da lei\". A ditadura militar prenderia e torturaria Raul sob a acusação de estar orquestrando um movimento armado anti-governo, o que o forçou a se exilar nos Estados Unidos.</p>",
+    footnotes:[
+      "BRASIL, R. S. Os 100 maiores discos da música brasileira. Disponível em: <https://rollingstone.com.br/artigo/os-100-maiores-discos-da-musica-brasileira/>. Acesso em: 20 jun. 2026.",
+      "BARCINSKI, A. Pavões Misteriosos — 1974-1983: A explosão da música pop no Brasil. São Paulo: Editora Três Estrelas, 2014."
+    ]
+  },
+  {
+    id:7, year:1975, decade:"Anos 70 — Psicodelia, ditadura e poesia",
+    title:"Fruto Proibido", artist:"Rita Lee e Tutti Frutti",
+    cover:"albums/image7.jpg", spotify:"5xpumjGGcdWvqWxYVrd7jI",
+    text:"<p>Logo depois de ser expulsa dos Mutantes, Rita aposta no glam rock e blues. A cantora conseguiu ter a liberdade que sempre quis artisticamente em Fruto Proibido, abordando temas envolvendo rebeldia, pudor, sofrimento, desprezo parental e rebeldia.</p><p>É impulsionada ao patamar de uma das maiores artistas do rock brasileiro, sendo considerada uma luz de expressão no auge do regime militar. Na capa predomina o rosa e a feminilidade que por tanto tempo foi renegada ao gênero musical. O título remete ao pecado original na Bíblia, ocasionado pela desobediência de uma mulher.</p>",
+    footnotes:[
+      "CUNHA, M. A. O Fruto Proibido de Rita Lee: obra-prima que marcou para sempre o rock. Disponível em: <https://boomerangmusic.com.br/o-fruto-proibido-de-rita-lee-obra-prima-que-marcou-para-sempre-o-rock/>. Acesso em: 20 jun. 2026."
+    ]
+  },
+  {
+    id:8, year:1985, decade:"Anos 80 — O estouro do Rock Nacional",
+    title:"Legião Urbana", artist:"Legião Urbana",
+    cover:"albums/image4.jpg", spotify:"36maejMJ6uzAx8WJmldCwj",
+    text:"<p>O primeiro álbum da banda e o sucesso é imediato. Renato Russo tinha o objetivo de produzir algo simples e com muita autenticidade. E foi com algo considerado \"simples\" que a banda trouxe um rock fortemente político e contrastava com canções de amor que traziam um misto de esperança em uma sociedade jovem que ansiava pela mudança.</p>",
+    footnotes:[
+      "FUSCALDO, C. Discobiografia Legionária. 1. ed. [s.l.] LeYa, 2016."
+    ]
+  },
+  {
+    id:9, year:1986, decade:"Anos 80 — O estouro do Rock Nacional",
+    title:"Cabeça Dinossauro", artist:"Titãs",
+    cover:"albums/image10.jpg", spotify:"0IVliQIAr5Mj7HL15m5tpp",
+    text:"<p>É a entrada (de cabeça) dos Titãs no punk rock brasileiro. A imagem da capa retirada diretamente dos esboços de Da Vinci, representando um homem que urra, simbolizaria a mudança de estilo da banda para um som mais cru e pesado, tomando como inspiração o momento pessimista em que se encontravam ao mesmo tempo que existia, no geral, a celebração da redemocratização.</p>",
+    footnotes:[
+      "Nanini, Lucas. \"Faltava barulho na música brasileira\", dizem Titãs sobre \"Cabeça dinossauro\". Disponível em: <https://g1.globo.com/distrito-federal/musica/noticia/2016/06/faltava-barulho-na-musica-brasileira-dizem-titas-sobre-cabeca-dinossauro.html>. Acesso em: 20 jun. 2026."
+    ]
+  },
+  {
+    id:10, year:1990, decade:"Anos 90 — Peso, mistura regional e humor",
+    title:"O Papa é Pop", artist:"Engenheiros do Hawaii",
+    cover:"albums/image15.png", spotify:"010Bnlqrn6Kx3S8eIxHHE6",
+    text:"<p>O álbum de maior sucesso da Engenheiros do Hawaii e responsável pela projeção da banda a nível nacional. O Papa é Pop alcançou a certificação de Platina mesmo com a crise financeira gerada pelo Plano Collor.</p><p>A ideia da capa foi passar imagens limpas e claras, fugindo à estética punk e pós-punk do rock oitentista. O sofá vermelho remete ao apoio dos integrantes à esquerda quando fizeram shows em comícios ao Leonel Brizola. Humberto Gessinger queria uma capa que traduzisse o conceito da música: a espetacularização da sociedade, onde até o líder da Igreja Católica virava um produto de consumo pop, no mesmo nível de astros de Hollywood. A referência direta às serigrafias de Marilyn Monroe feitas por Andy Warhol foi certeira.</p><p>A imagem era tão chamativa e comercial que o disco estourou as fronteiras do rock gaúcho e tocou até em rádio de música sertaneja e pagode, tornando-se o álbum mais vendido da história da banda.</p>",
+    footnotes:[
+      "LUCCHESE, A. Infinita Highway. [s.l.] Belas-Letras, 2016."
+    ]
+  },
+  {
+    id:11, year:1994, decade:"Anos 90 — Peso, mistura regional e humor",
+    title:"Da Lama ao Caos", artist:"Chico Science & Nação Zumbi",
+    cover:"albums/image14.png", spotify:"5G3DIojPwYLhkgem62QmFU",
+    text:"<p>Ilustração em colagem de um caranguejo cibernético com traços de quadrinhos. Símbolo máximo do movimento Manguebeat. O caranguejo representa a miséria do manguezal recifense, mas as texturas modernas mostram a conexão da periferia com as antenas parabólicas e o mundo globalizado.</p><p>O álbum é um prato cheio de referências à ficção científica, urbanização e desigualdade social.</p>",
+    footnotes:[
+      "NOVA, L. V. \"Da Lama ao Caos\": três décadas de originalidade. Disponível em: <https://www.folhape.com.br/cultura/da-lama-ao-caos-tres-decadas-de-originalidade/332319/>. Acesso em: 22 jun. 2026."
+    ]
+  },
+  {
+    id:12, year:1996, decade:"Anos 90 — Peso, mistura regional e humor",
+    title:"Holy Land", artist:"Angra",
+    cover:"albums/image12.png", spotify:"7A7OncaRyNTOR1LyGD5mfH",
+    text:"<p>O álbum é conceitual e narra a era dos descobrimentos e do Brasil colonial, sob uma perspectiva também colonial. Mistura ritmos afro-brasileiros com música clássica e heavy metal tradicional, sintetizando a mistura cultural que acompanhou os grandes eventos que se sucederam após 1500.</p><p>A capa usa um mapa real da época para ilustrar visualmente a fusão que a banda fez entre o Power Metal europeu e os ritmos e lendas da terra brasileira.</p>",
+    footnotes:[
+      "THOMAZ, R. P. Angra: com Holy Land, uma mudança de paradigma para o metal nacional. Disponível em: <https://whiplash.net/materias/cds/305686-angra.html>. Acesso em: 20 jun. 2026."
+    ]
+  },
+  {
+    id:13, year:1996, decade:"Anos 90 — Peso, mistura regional e humor",
+    title:"Roots", artist:"Sepultura",
+    cover:"albums/image16.png", spotify:"6ursmCnbc9oDRGa2yHKkoZ",
+    text:"<p>A imagem foi tirada de uma nota de dinheiro real (10.000 Cruzeiros) da época da hiperinflação. Serviu como crítica social e estética para o disco que uniu o metal pesado do Sepultura às gravações feitas diretamente na tribo Xavante.</p>",
+    footnotes:[
+      "CERTIFICADOS - Pro-Música Brasil. Disponível em: <https://pro-musicabr.org.br/home-2/certificados/?busca_ano=2003>. Acesso em: 20 jun. 2026."
+    ]
+  },
+  {
+    id:14, year:1997, decade:"Anos 90 — Peso, mistura regional e humor",
+    title:"Transpiração Continuada Prolongada", artist:"Charlie Brown Jr.",
+    cover:"albums/image5.png", spotify:"3239IF4ySDPpXL5KPSa90t",
+    text:"<p>Fotografada nas ruas de Santos, a capa sintetizou o nascimento do \"skate rock\" no Brasil. Traduzia perfeitamente a ética de rua, o cotidiano jovem do litoral e o suor da correria (daí o termo \"transpiração\") para fazer a banda acontecer.</p>",
+    footnotes:[
+      "MAZOCCO, F.; REMASO, S. Contrapontos. [s.l.] Belas-Letras, 2019."
+    ]
+  },
+  {
+    id:15, year:2003, decade:"Anos 2000 — Rock alternativo moderno",
+    title:"Admirável Chip Novo", artist:"Pitty",
+    cover:"albums/image9.png", spotify:"7o7MExeF7niW4VFiie5Zxh",
+    text:"<p>Pitty de forma rígida, maquiada como uma boneca ou robô industrial. Inspirada na distopia literária de Aldous Huxley (Admirável Mundo Novo). A imagem critica a robotização da sociedade e o controle da indústria sobre a imagem e o comportamento das mulheres.</p>",
+    footnotes:[
+      "HOLLANDA, P. Como Pitty \"quebrou\" o eixo e estourou com \"Admirável Chip Novo\". Disponível em: <https://igormiranda.com.br/2023/05/pitty-admiravel-chip-novo-album-historia/>"
+    ]
+  },
+  {
+    id:16, year:2005, decade:"Anos 2000 — Rock alternativo moderno",
+    title:"Um Minuto para o Fim do Mundo", artist:"CPM22",
+    cover:"albums/image3.png", spotify:"5MuhWDvMEyCYl1yRg2XDrE",
+    text:"<p>O visual urbano e melancólico ilustra a ansiedade de quem tem o tempo correndo contra si e lida com o medo de perder alguém importante, transformando a ideia de \"fim do mundo\" no impacto devastador da ausência.</p>",
+    footnotes:[]
+  }
+];
+
+// === APP LOGIC ===
+let currentAlbum = -1;
+let audioCtx = null;
+let soundEnabled = true;
+let ambientSource = null;
+let ambientGain = null;
+let voiceInterval = null;
+
+// --- Welcome to Store ---
+function enterStore() {
+  const w = document.getElementById('welcome');
+  w.classList.add('closing');
+  setTimeout(() => {
+    w.classList.add('hidden');
+    document.getElementById('store').classList.remove('hidden');
+    initStore();
+    initAmbientAudio();
+  }, 1200);
+}
+
+// --- Build records row ---
+function initStore() {
+  const row = document.getElementById('records-row');
+  row.innerHTML = '';
+  let lastDecade = '';
+  
+  albums.forEach((album, i) => {
+    // Add decade label
+    if (album.decade !== lastDecade) {
+      lastDecade = album.decade;
+      const label = document.createElement('div');
+      label.className = 'decade-label';
+      label.textContent = album.decade;
+      row.appendChild(label);
+    }
+    
+    const item = document.createElement('div');
+    item.className = 'record-item';
+    item.style.animationDelay = (i * 0.05) + 's';
+    // Slight random tilt for organic feel
+    const tilt = (Math.random() - 0.5) * 6;
+    const yOff = Math.random() * 8;
+    item.style.transform = `rotate(${tilt}deg) translateY(${yOff}px)`;
+    item.dataset.idx = i;
+    item.innerHTML = `
+      <img src="${album.cover}" alt="${album.title}" loading="lazy">
+      <span class="record-label">${album.artist} (${album.year})</span>
+    `;
+    item.addEventListener('click', () => openDetail(i));
+    // On hover, straighten
+    item.addEventListener('mouseenter', () => {
+      item.style.transform = 'translateY(-30px) scale(1.15) rotate(-2deg)';
+    });
+    item.addEventListener('mouseleave', () => {
+      item.style.transform = `rotate(${tilt}deg) translateY(${yOff}px)`;
+    });
+    row.appendChild(item);
+  });
+  
+  // Create dust particles
+  createDust();
+  
+  // Drag scroll
+  initDragScroll(row);
+}
+
+// --- Scroll navigation ---
+function scrollRecords(dir) {
+  const row = document.getElementById('records-row');
+  row.scrollBy({ left: dir * 400, behavior: 'smooth' });
+}
+
+// --- Drag to scroll ---
+function initDragScroll(el) {
+  let isDown = false, startX, scrollLeft, velocity = 0, lastX, lastTime;
+  
+  el.addEventListener('mousedown', e => {
+    isDown = true;
+    el.style.cursor = 'grabbing';
+    startX = e.pageX - el.offsetLeft;
+    scrollLeft = el.scrollLeft;
+    lastX = e.pageX;
+    lastTime = Date.now();
+    velocity = 0;
+  });
+  
+  el.addEventListener('mouseleave', () => {
+    if (isDown) {
+      isDown = false;
+      el.style.cursor = 'grab';
+      // Apply momentum
+      if (Math.abs(velocity) > 0.5) {
+        el.scrollBy({ left: velocity * 50, behavior: 'smooth' });
+      }
+    }
+  });
+  
+  el.addEventListener('mouseup', () => {
+    isDown = false;
+    el.style.cursor = 'grab';
+    // Apply momentum
+    if (Math.abs(velocity) > 0.5) {
+      el.scrollBy({ left: velocity * 50, behavior: 'smooth' });
+    }
+  });
+  
+  el.addEventListener('mousemove', e => {
+    if (!isDown) return;
+    e.preventDefault();
+    const x = e.pageX - el.offsetLeft;
+    const now = Date.now();
+    const dt = now - lastTime;
+    if (dt > 0) {
+      velocity = (x - lastX) / dt * 16; // Normalize to 16ms frame
+    }
+    el.scrollLeft = scrollLeft - (x - startX) * 1.8;
+    lastX = e.pageX;
+    lastTime = now;
+  });
+  
+  el.style.cursor = 'grab';
+}
+
+// --- Dust particles ---
+function createDust() {
+  const container = document.getElementById('dust-container');
+  for (let i = 0; i < 30; i++) {
+    const d = document.createElement('div');
+    d.className = 'dust';
+    d.style.left = Math.random() * 100 + '%';
+    d.style.top = Math.random() * 100 + '%';
+    d.style.setProperty('--dx', (Math.random() - 0.5) * 200 + 'px');
+    d.style.setProperty('--dy', (Math.random() - 0.5) * 200 + 'px');
+    d.style.animationDuration = (8 + Math.random() * 12) + 's';
+    d.style.animationDelay = Math.random() * 10 + 's';
+    d.style.width = (1 + Math.random() * 2) + 'px';
+    d.style.height = d.style.width;
+    container.appendChild(d);
+  }
+}
+
+// --- Album Detail ---
+function openDetail(idx) {
+  currentAlbum = idx;
+  const album = albums[idx];
+  document.getElementById('detail-img').src = album.cover;
+  document.getElementById('detail-img').alt = album.title;
+  document.getElementById('detail-decade').textContent = album.decade;
+  document.getElementById('detail-title').textContent = album.title;
+  document.getElementById('detail-artist').textContent = album.artist;
+  document.getElementById('detail-year').textContent = album.year;
+  document.getElementById('detail-text').innerHTML = album.text;
+  
+  const fnBtn = document.getElementById('detail-fn-btn');
+  fnBtn.style.display = album.footnotes.length > 0 ? 'inline-flex' : 'none';
+  
+  // Spotify embed
+  const spotifyWrap = document.getElementById('detail-spotify');
+  const spotifyEmbed = document.getElementById('spotify-embed');
+  if (album.spotify) {
+    spotifyWrap.style.display = 'block';
+    spotifyEmbed.innerHTML = `<iframe style="border-radius:12px" src="https://open.spotify.com/embed/track/${album.spotify}?utm_source=generator&theme=0" width="100%" height="152" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
+  } else {
+    spotifyWrap.style.display = 'none';
+  }
+  
+  document.getElementById('detail-overlay').classList.remove('hidden');
+}
+
+function closeDetail() {
+  document.getElementById('detail-overlay').classList.add('hidden');
+  currentAlbum = -1;
+}
+
+function navAlbum(dir) {
+  let next = currentAlbum + dir;
+  if (next < 0) next = albums.length - 1;
+  if (next >= albums.length) next = 0;
+  openDetail(next);
+}
+
+// --- Footnotes ---
+function showFootnotes() {
+  if (currentAlbum < 0) return;
+  const album = albums[currentAlbum];
+  const list = document.getElementById('footnotes-list');
+  list.innerHTML = album.footnotes.map((fn, i) =>
+    `<div class="footnote-item"><span class="footnote-num">${i+1}</span>${fn}</div>`
+  ).join('');
+  document.getElementById('footnotes-modal').classList.remove('hidden');
+}
+
+function closeFootnotes() {
+  document.getElementById('footnotes-modal').classList.add('hidden');
+}
+
+// --- Info Modal ---
+function showInfo() {
+  document.getElementById('info-modal').classList.remove('hidden');
+}
+function closeInfo() {
+  document.getElementById('info-modal').classList.add('hidden');
+}
+
+// --- Ambient Audio (Web Audio API - muffled street sound) ---
+function initAmbientAudio() {
+  try {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    startAmbient();
+    document.getElementById('sound-toggle').classList.add('active');
+  } catch(e) { soundEnabled = false; updateSoundBtn(); }
+}
+
+function startAmbient() {
+  if (!audioCtx || ambientSource) return;
+  // Brown noise for muffled ambient
+  const bufferSize = 2 * audioCtx.sampleRate;
+  const buffer = audioCtx.createBuffer(2, bufferSize, audioCtx.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const data = buffer.getChannelData(ch);
+    let lastOut = 0;
+    for (let i = 0; i < bufferSize; i++) {
+      const white = Math.random() * 2 - 1;
+      data[i] = (lastOut + (0.02 * white)) / 1.02;
+      lastOut = data[i];
+      data[i] *= 3.5;
+    }
+  }
+  ambientSource = audioCtx.createBufferSource();
+  ambientSource.buffer = buffer;
+  ambientSource.loop = true;
+  const lp = audioCtx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = 300;
+  lp.Q.value = 0.5;
+  ambientGain = audioCtx.createGain();
+  ambientGain.gain.value = 0.08;
+  ambientSource.connect(lp);
+  lp.connect(ambientGain);
+  ambientGain.connect(audioCtx.destination);
+  ambientSource.start();
+  // Occasional muffled "voices"
+  voiceInterval = setInterval(() => {
+    if (soundEnabled && Math.random() > 0.6) createMuffledVoice();
+  }, 4000);
+}
+
+function stopAmbient() {
+  if (ambientSource) { try { ambientSource.stop(); } catch(e){} ambientSource = null; }
+  if (voiceInterval) { clearInterval(voiceInterval); voiceInterval = null; }
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  if (soundEnabled) {
+    startAmbient();
+  } else {
+    stopAmbient();
+  }
+  updateSoundBtn();
+}
+
+function updateSoundBtn() {
+  const btn = document.getElementById('sound-toggle');
+  const icon = document.getElementById('sound-icon');
+  if (soundEnabled) {
+    btn.innerHTML = '<span id="sound-icon">&#9835;</span> Som: ON';
+    btn.classList.remove('off');
+    btn.classList.add('active');
+  } else {
+    btn.innerHTML = '<span id="sound-icon">&#10005;</span> Som: OFF';
+    btn.classList.remove('active');
+    btn.classList.add('off');
+  }
+}
+
+function createMuffledVoice() {
+  if (!audioCtx) return;
+  const now = audioCtx.currentTime;
+  const dur = 0.8 + Math.random() * 1.5;
+  
+  const osc = audioCtx.createOscillator();
+  osc.type = 'sawtooth';
+  osc.frequency.value = 120 + Math.random() * 80;
+  
+  const lp = audioCtx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = 200 + Math.random() * 150;
+  
+  const gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(0, now);
+  gain.gain.linearRampToValueAtTime(0.012, now + 0.2);
+  gain.gain.linearRampToValueAtTime(0, now + dur);
+  
+  osc.connect(lp);
+  lp.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + dur);
+}
+
+// --- Keyboard navigation ---
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (!document.getElementById('footnotes-modal').classList.contains('hidden')) closeFootnotes();
+    else if (!document.getElementById('info-modal').classList.contains('hidden')) closeInfo();
+    else if (!document.getElementById('detail-overlay').classList.contains('hidden')) closeDetail();
+  }
+  if (!document.getElementById('detail-overlay').classList.contains('hidden')) {
+    if (e.key === 'ArrowLeft') navAlbum(-1);
+    if (e.key === 'ArrowRight') navAlbum(1);
+  }
+});
+</script>
+</body>
+</html>
